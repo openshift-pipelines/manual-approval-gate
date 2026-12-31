@@ -350,7 +350,11 @@ type TaskRunStatusFields struct {
 	// +listType=atomic
 	Sidecars []SidecarState `json:"sidecars,omitempty"`
 
-	// TaskSpec contains the Spec from the dereferenced Task definition used to instantiate this TaskRun.
+	// TaskSpec contains the Task spec used to instantiate the run, without documentation-only descriptions by default.
+	// Descriptions are retained when keep-status-spec-descriptions is true at snapshot creation.
+	// See Task.spec (API version: tekton.dev/v1)
+	// +kubebuilder:pruning:PreserveUnknownFields
+	// +kubebuilder:validation:Schemaless
 	TaskSpec *TaskSpec `json:"taskSpec,omitempty"`
 
 	// Provenance contains some key authenticated metadata about how a software artifact was built (what sources, what inputs/outputs, etc.).
@@ -359,6 +363,11 @@ type TaskRunStatusFields struct {
 
 	// SpanContext contains tracing span context fields
 	SpanContext map[string]string `json:"spanContext,omitempty"`
+
+	// ResolvedTaskNamespace is the namespace of the resolved Task, used for
+	// cross-namespace StepAction resolution. Set by the controller, not user-modifiable.
+	// +optional
+	ResolvedTaskNamespace string `json:"resolvedTaskNamespace,omitempty"`
 }
 
 // TaskRunStepSpec is used to override the values of a Step in the corresponding Task.
